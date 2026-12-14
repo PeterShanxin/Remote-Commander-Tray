@@ -5,9 +5,9 @@
 // in the repository root). Run from the repository root:
 //   node tools/generate-readme-hero.cjs
 const { execFileSync } = require("node:child_process");
-const { mkdtempSync, rmSync } = require("node:fs");
+const { mkdirSync, mkdtempSync, rmSync } = require("node:fs");
 const { tmpdir } = require("node:os");
-const { join, resolve } = require("node:path");
+const { dirname, join, resolve } = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright");
 
@@ -33,6 +33,7 @@ const targets = [
           await page.screenshot({ path: join(frames, `f${String(i).padStart(4, "0")}.png`) });
         }
         await page.close();
+        mkdirSync(dirname(out), { recursive: true });
         execFileSync("ffmpeg", [
           "-y", "-v", "error", "-framerate", String(FPS), "-i", join(frames, "f%04d.png"),
           "-filter_complex",
