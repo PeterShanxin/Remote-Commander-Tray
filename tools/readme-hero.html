@@ -23,7 +23,6 @@ body{font-family:"Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI",sans-s
 .brand p{font-size:13.5px;color:#9a9cad;margin-top:4px}
 .status{margin-left:auto;text-align:right}
 .l1{font-size:14.5px;font-weight:650;display:flex;align-items:center;justify-content:flex-end;gap:8px;white-space:nowrap}
-.dot{width:9px;height:9px;border-radius:50%}
 .sep{color:#5b5d6c;font-weight:400}
 .detail{font-weight:500}
 .l2{font-size:12.5px;color:#8d8fa0;margin-top:5px;white-space:nowrap}
@@ -65,7 +64,7 @@ body{font-family:"Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI",sans-s
   <img class="logo" src="../packaging/Assets/ListingLogo.png" alt="">
   <div class="brand"><h1 id="title"></h1><p id="tagline"></p></div>
   <div class="status">
-    <div class="l1"><span class="dot" id="dot"></span><span id="state"></span><span class="sep">·</span><span class="detail" id="detail"></span></div>
+    <div class="l1"><span id="state"></span><span class="sep">·</span><span class="detail" id="detail"></span></div>
     <div class="l2" id="l2"></div>
   </div>
 </div>
@@ -100,7 +99,7 @@ body{font-family:"Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI",sans-s
 const LANG = new URLSearchParams(location.search).get("lang") === "zh" ? "zh" : "en";
 const T = 20;
 const COLOR = { Online: "#16A34A", Busy: "#D97706", Auth: "#7C3AED", Error: "#DC2626", Gray: "#6B7280" };
-const DOT = { green: "#4ade80", amber: "#f0a43a", red: "#f26b6b", violet: "#a78bfa", blue: "#7fb0ff" };
+const ACCENT = { green: "#4ade80", amber: "#f0a43a", red: "#f26b6b", violet: "#a78bfa", blue: "#7fb0ff" };
 const DEVICE = "STUDIO-PC";
 
 const COPY = {
@@ -253,10 +252,9 @@ window.render = function render(tIn) {
 
   let st = COPY.states[0];
   for (const s of COPY.states) if (t >= s[0]) st = s;
-  $("dot").style.background = DOT[st[1]];
   $("state").textContent = st[2];
   $("detail").textContent = st[3];
-  $("detail").style.color = DOT[st[1]];
+  $("detail").style.color = ACCENT[st[1]];
   $("l2").textContent = st[4];
 
   // Tray icon.
