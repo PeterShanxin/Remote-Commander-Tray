@@ -11,11 +11,9 @@ Windows 的普通日志和诊断报告不保留 CLI 原始输出；Linux 不保�
 
 [English](README.md)
 
-## 发布短片
+<img src="docs/assets/hero.zh-CN.gif" width="1040" alt="动图：Windows 通知区域里的 Remote Commander Tray 图标。悬停提示显示连接状态从已连接变为离线、正在重连，再回到已连接。需要登录时弹出通知，点击后打开浏览器；托盘菜单里有重新连接、重新认证、停止 Agent 和查看日志。">
 
-https://github.com/user-attachments/assets/a829301f-5549-4a1a-a61a-19d91324b6d6
-
-[下载原版中文短片](https://github.com/PeterShanxin/product-films/releases/download/rct-launch-v1.1.0/remote-commander-tray-launch-zh-v5.mp4)。
+[观看发布短片](https://github.com/user-attachments/assets/a829301f-5549-4a1a-a61a-19d91324b6d6) · [下载原版中文短片](https://github.com/PeterShanxin/product-films/releases/download/rct-launch-v1.1.0/remote-commander-tray-launch-zh-v5.mp4)
 
 ## Linux Beta
 
