@@ -25,16 +25,14 @@ body{font-family:"Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI",sans-s
 .l1{font-size:14.5px;font-weight:650;display:flex;align-items:center;justify-content:flex-end;gap:8px;white-space:nowrap}
 .sep{color:#5b5d6c;font-weight:400}
 .detail{font-weight:500}
-.l2{font-size:12.5px;color:#8d8fa0;margin-top:5px;white-space:nowrap}
 .desk{position:absolute;left:28px;top:90px;width:984px;height:408px;border-radius:12px;overflow:hidden;border:1px solid #262a36;
   background:radial-gradient(700px 380px at 78% 30%,#1b3566 0%,rgba(16,26,52,0) 70%),linear-gradient(160deg,#0f1830,#0a0e1b);box-shadow:0 22px 60px rgba(0,0,0,.5)}
-.card{position:absolute;left:24px;top:22px;width:430px;height:316px;border-radius:12px;background:rgba(13,15,23,.86);border:1px solid #262a37;padding:16px 18px}
+.card{position:absolute;left:24px;top:22px;width:430px;border-radius:12px;background:rgba(13,15,23,.86);border:1px solid #262a37;padding:16px 18px}
 .card h2{font-size:13px;font-weight:600;color:#9a9cad;letter-spacing:.2px;margin-bottom:12px}
-.row{display:flex;align-items:flex-start;gap:12px;height:44px;border-radius:8px;padding:6px 8px;margin:0 -8px}
+.row{display:flex;align-items:flex-start;gap:12px;height:34px;border-radius:8px;padding:6px 8px;margin:0 -8px}
 .row .tm{font-size:12.5px;color:#6f7283;width:38px;padding-top:2px;font-variant-numeric:tabular-nums}
 .row .ic{width:16px;height:16px;flex:none;margin-top:2px}
 .row .tx b{display:block;font-size:14px;font-weight:600;color:#eceef5}
-.row .tx span{display:block;font-size:12.5px;color:#9a9cad;margin-top:1px}
 .taskbar{position:absolute;left:0;bottom:0;width:100%;height:46px;background:rgba(28,30,38,.96);border-top:1px solid #343744}
 .apps{position:absolute;left:50%;top:9px;transform:translateX(-50%);display:flex;gap:10px}
 .apps i{display:block;width:28px;height:28px;border-radius:6px;background:#2b2e3a}
@@ -65,7 +63,6 @@ body{font-family:"Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI",sans-s
   <div class="brand"><h1 id="title"></h1><p id="tagline"></p></div>
   <div class="status">
     <div class="l1"><span id="state"></span><span class="sep">·</span><span class="detail" id="detail"></span></div>
-    <div class="l2" id="l2"></div>
   </div>
 </div>
 
@@ -117,24 +114,24 @@ const COPY = {
     menu: ["✓ Online - STUDIO-PC", "Last connected: 13:16", "-", "Restart connection", "Re-authenticate...", "Stop agent", "-",
       "Open Remote MCP", "Open logs", "Copy diagnostics", "-", "Launch at sign-in", "Language / 语言", "About", "Exit"],
     states: [
-      [0,    "amber",  "starting",       "launched at Windows sign-in",  "no terminal window to keep open"],
-      [3.4,  "green",  "online",         DEVICE,                         "connection status at a glance in the tray"],
-      [6.0,  "red",    "agent crashed",  "restarting in 5s",             "backoff 5s → 15s → 30s → 60s"],
-      [7.4,  "amber",  "reconnecting",   "attempt 1",                    "backoff 5s → 15s → 30s → 60s"],
-      [8.9,  "green",  "online",         DEVICE,                         "back on its own, nothing to click"],
-      [11.0, "violet", "sign-in needed", "click the notification",       "sign-in stays with the official CLI"],
-      [13.1, "amber",  "connecting",     "signed in",                    "sign-in stays with the official CLI"],
-      [14.6, "green",  "online",         DEVICE,                         "connection status at a glance in the tray"],
-      [15.6, "blue",   "tray menu",      "full lifecycle control",       "restart, re-authenticate, stop, logs, diagnostics"],
-      [19.4, "amber",  "starting",       "launched at Windows sign-in",  "no terminal window to keep open"],
+      [0,    "amber",  "starting",       "launched at Windows sign-in"],
+      [3.4,  "green",  "online",         DEVICE],
+      [6.0,  "red",    "agent crashed",  "restarting in 5s"],
+      [7.4,  "amber",  "reconnecting",   "attempt 1"],
+      [8.9,  "green",  "online",         DEVICE],
+      [11.0, "violet", "sign-in needed", "click the notification"],
+      [13.1, "amber",  "connecting",     "signed in"],
+      [14.6, "green",  "online",         DEVICE],
+      [15.6, "blue",   "tray menu",      "full lifecycle control"],
+      [19.4, "amber",  "starting",       "launched at Windows sign-in"],
     ],
     rows: [
-      [0.8,  "09:00", "Busy",  "Signed in to Windows", "the tray started the agent"],
-      [3.4,  "09:00", "Online","Online",               DEVICE],
-      [6.0,  "10:42", "Error", "Agent crashed",        "restarting in 5 seconds"],
-      [8.9,  "10:42", "Online","Online again",         "no click needed"],
-      [11.0, "13:15", "Auth",  "Sign-in expired",      "one click on the notification"],
-      [14.6, "13:16", "Online","Online",               "signed in again"],
+      [0.8,  "09:00", "Busy",  "Signed in to Windows"],
+      [3.4,  "09:00", "Online","Online"],
+      [6.0,  "10:42", "Error", "Agent crashed"],
+      [8.9,  "10:42", "Online","Online again"],
+      [11.0, "13:15", "Auth",  "Sign-in expired"],
+      [14.6, "13:16", "Online","Online"],
     ],
   },
   zh: {
@@ -150,24 +147,24 @@ const COPY = {
     menu: ["✓ 已连接 - STUDIO-PC", "上次连接：13:16", "-", "重新连接", "重新认证…", "停止 Agent", "-",
       "打开 Remote MCP", "查看日志", "复制诊断信息", "-", "登录 Windows 时启动", "Language / 语言", "关于", "退出"],
     states: [
-      [0,    "amber",  "正在启动",   "登录 Windows 时自动启动", "不用一直开着终端窗口"],
-      [3.4,  "green",  "已连接",     DEVICE,                    "托盘图标一眼看清连接状态"],
-      [6.0,  "red",    "Agent 崩溃", "5 秒后重启",              "重启间隔 5s → 15s → 30s → 60s"],
-      [7.4,  "amber",  "正在重连",   "第 1 次",                 "重启间隔 5s → 15s → 30s → 60s"],
-      [8.9,  "green",  "已连接",     DEVICE,                    "自己恢复，不用你动手"],
-      [11.0, "violet", "需要登录",   "点一下通知",              "登录全程交给官方命令行"],
-      [13.1, "amber",  "正在连接",   "已登录",                  "登录全程交给官方命令行"],
-      [14.6, "green",  "已连接",     DEVICE,                    "托盘图标一眼看清连接状态"],
-      [15.6, "blue",   "托盘菜单",   "完整控制",                "重新连接、重新认证、停止、日志、诊断"],
-      [19.4, "amber",  "正在启动",   "登录 Windows 时自动启动", "不用一直开着终端窗口"],
+      [0,    "amber",  "正在启动",   "登录 Windows 时自动启动"],
+      [3.4,  "green",  "已连接",     DEVICE],
+      [6.0,  "red",    "Agent 崩溃", "5 秒后重启"],
+      [7.4,  "amber",  "正在重连",   "第 1 次"],
+      [8.9,  "green",  "已连接",     DEVICE],
+      [11.0, "violet", "需要登录",   "点一下通知"],
+      [13.1, "amber",  "正在连接",   "已登录"],
+      [14.6, "green",  "已连接",     DEVICE],
+      [15.6, "blue",   "托盘菜单",   "完整控制"],
+      [19.4, "amber",  "正在启动",   "登录 Windows 时自动启动"],
     ],
     rows: [
-      [0.8,  "09:00", "Busy",  "登录 Windows",  "托盘已启动 Agent"],
-      [3.4,  "09:00", "Online","已连接",        DEVICE],
-      [6.0,  "10:42", "Error", "Agent 崩溃",    "5 秒后自动重启"],
-      [8.9,  "10:42", "Online","重新上线",      "不用点任何东西"],
-      [11.0, "13:15", "Auth",  "登录已过期",    "点一下通知即可"],
-      [14.6, "13:16", "Online","已连接",        "重新登录完成"],
+      [0.8,  "09:00", "Busy",  "登录 Windows"],
+      [3.4,  "09:00", "Online","已连接"],
+      [6.0,  "10:42", "Error", "Agent 崩溃"],
+      [8.9,  "10:42", "Online","重新上线"],
+      [11.0, "13:15", "Auth",  "登录已过期"],
+      [14.6, "13:16", "Online","已连接"],
     ],
   },
 }[LANG];
@@ -197,12 +194,11 @@ function iconSvg(kind, s = 20) {
 }
 
 // Timeline rows.
-const rowEls = COPY.rows.map(([, tm, kind, head, sub]) => {
+const rowEls = COPY.rows.map(([, tm, kind, head]) => {
   const r = document.createElement("div");
   r.className = "row";
-  r.innerHTML = `<span class="tm">${tm}</span><svg class="ic" viewBox="0 0 16 16">${iconSvg(kind, 16)}</svg><span class="tx"><b></b><span></span></span>`;
+  r.innerHTML = `<span class="tm">${tm}</span><svg class="ic" viewBox="0 0 16 16">${iconSvg(kind, 16)}</svg><span class="tx"><b></b></span>`;
   r.querySelector("b").textContent = head;
-  r.querySelector(".tx span").textContent = sub;
   $("rows").appendChild(r);
   return r;
 });
@@ -255,7 +251,6 @@ window.render = function render(tIn) {
   $("state").textContent = st[2];
   $("detail").textContent = st[3];
   $("detail").style.color = ACCENT[st[1]];
-  $("l2").textContent = st[4];
 
   // Tray icon.
   const kind = iconAt(t);
