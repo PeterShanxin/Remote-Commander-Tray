@@ -11,11 +11,9 @@ from ordinary logs and copied diagnostics; Linux does not retain agent output.
 
 [中文说明](README.zh-CN.md)
 
-## Launch film
+<img src="docs/assets/hero.gif" width="1040" alt="Animation: the Remote Commander Tray icon in the Windows notification area. The tooltip shows the connection status as it changes from Online to Offline, Reconnecting and Online again. A sign-in notification opens the browser, and the tray menu shows Restart connection, Re-authenticate, Stop agent and Open logs.">
 
-https://github.com/user-attachments/assets/29d50e07-b58c-49ce-9773-f3f5914098f7
-
-[Download the original English film](https://github.com/PeterShanxin/product-films/releases/download/rct-launch-v1.1.0/remote-commander-tray-launch-en-v5.mp4).
+[Watch the launch film](https://github.com/user-attachments/assets/29d50e07-b58c-49ce-9773-f3f5914098f7) · [Download the original English film](https://github.com/PeterShanxin/product-films/releases/download/rct-launch-v1.1.0/remote-commander-tray-launch-en-v5.mp4)
 
 ## Linux Beta
 
