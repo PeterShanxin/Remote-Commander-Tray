@@ -1,0 +1,342 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Remote Commander Tray README hero</title>
+<!--
+  Source for docs/assets/hero.gif and hero.zh-CN.gif (tools/generate-readme-hero.cjs).
+  A drawn scene, not a screen recording. Icon colors and glyphs, menu items,
+  tooltip and notification text follow src/RemoteCommanderTray/UI; the timeline
+  card and the status line are illustration. render(t) draws the frame at
+  t seconds. Open with ?lang=zh for Chinese.
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1040px;height:520px;overflow:hidden;background:#0c0d12}
+body{font-family:"Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI",sans-serif;color:#ebecf2;position:relative}
+:lang(zh-CN) body, html:lang(zh-CN) body{font-family:"Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI",sans-serif}
+.bg{position:absolute;inset:0;background:radial-gradient(760px 360px at 14% -12%,#18203a 0%,rgba(12,13,18,0) 72%),#0c0d12}
+.header{position:absolute;left:28px;top:20px;right:28px;height:54px;display:flex;align-items:center}
+.logo{width:46px;height:46px;border-radius:11px;display:block}
+.brand{margin-left:14px}
+.brand h1{font-size:24px;font-weight:700;line-height:1.1}
+.brand p{font-size:13.5px;color:#9a9cad;margin-top:4px}
+.status{margin-left:auto;text-align:right}
+.l1{font-size:14.5px;font-weight:650;display:flex;align-items:center;justify-content:flex-end;gap:8px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%}
+.sep{color:#5b5d6c;font-weight:400}
+.detail{font-weight:500}
+.l2{font-size:12.5px;color:#8d8fa0;margin-top:5px;white-space:nowrap}
+.desk{position:absolute;left:28px;top:90px;width:984px;height:408px;border-radius:12px;overflow:hidden;border:1px solid #262a36;
+  background:radial-gradient(700px 380px at 78% 30%,#1b3566 0%,rgba(16,26,52,0) 70%),linear-gradient(160deg,#0f1830,#0a0e1b);box-shadow:0 22px 60px rgba(0,0,0,.5)}
+.card{position:absolute;left:24px;top:22px;width:430px;height:316px;border-radius:12px;background:rgba(13,15,23,.86);border:1px solid #262a37;padding:16px 18px}
+.card h2{font-size:13px;font-weight:600;color:#9a9cad;letter-spacing:.2px;margin-bottom:12px}
+.row{display:flex;align-items:flex-start;gap:12px;height:44px;border-radius:8px;padding:6px 8px;margin:0 -8px}
+.row .tm{font-size:12.5px;color:#6f7283;width:38px;padding-top:2px;font-variant-numeric:tabular-nums}
+.row .ic{width:16px;height:16px;flex:none;margin-top:2px}
+.row .tx b{display:block;font-size:14px;font-weight:600;color:#eceef5}
+.row .tx span{display:block;font-size:12.5px;color:#9a9cad;margin-top:1px}
+.taskbar{position:absolute;left:0;bottom:0;width:100%;height:46px;background:rgba(28,30,38,.96);border-top:1px solid #343744}
+.apps{position:absolute;left:50%;top:9px;transform:translateX(-50%);display:flex;gap:10px}
+.apps i{display:block;width:28px;height:28px;border-radius:6px;background:#2b2e3a}
+.apps i:first-child{background:#3a72d8}
+.tray{position:absolute;right:0;top:0;height:46px;display:flex;align-items:center;gap:14px;padding-right:14px;color:#d9dbe4;font-size:12px}
+.clock{text-align:right;line-height:1.3;font-size:12px;font-variant-numeric:tabular-nums}
+.ti{width:20px;height:20px;display:block}
+.toast{position:absolute;right:12px;width:370px;border-radius:9px;background:#2a2b31;border:1px solid #3b3d47;box-shadow:0 12px 32px rgba(0,0,0,.5);padding:12px 14px 13px}
+.toast .app{display:flex;align-items:center;gap:8px;font-size:12px;color:#b9bbc8}
+.toast .app img{width:16px;height:16px;border-radius:3px}
+.toast .tt{font-size:14px;font-weight:600;margin-top:9px;color:#f3f4f8}
+.toast .tb{font-size:12.8px;color:#c4c6d2;margin-top:3px;line-height:1.38}
+.tip{position:absolute;padding:5px 9px;border-radius:6px;background:#2b2c33;border:1px solid #454753;font-size:12.5px;color:#eceef4;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.menu{position:absolute;width:262px;background:#f9f9fb;border:1px solid #b9bcc6;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:3px 0;color:#1a1b20;font-size:12.6px}
+.menu .it{height:23px;line-height:23px;padding-left:30px;position:relative;white-space:nowrap}
+.menu .it.dis{color:#6d6f78}
+.menu .it.hot{background:#cfe2fa}
+.menu .it .ck{position:absolute;left:10px}
+.menu .it .ar{position:absolute;right:12px}
+.menu .hr{height:1px;background:#d9dbe1;margin:3px 2px 3px 30px}
+.cursor{position:absolute;left:0;top:0;width:22px;height:30px}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="header">
+  <img class="logo" src="../packaging/Assets/ListingLogo.png" alt="">
+  <div class="brand"><h1 id="title"></h1><p id="tagline"></p></div>
+  <div class="status">
+    <div class="l1"><span class="dot" id="dot"></span><span id="state"></span><span class="sep">·</span><span class="detail" id="detail"></span></div>
+    <div class="l2" id="l2"></div>
+  </div>
+</div>
+
+<div class="desk" id="desk">
+  <div class="card"><h2 id="today"></h2><div id="rows"></div></div>
+  <div class="taskbar">
+    <div class="apps"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="tray">
+      <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 8 L6 4 L10 8" fill="none" stroke="#d9dbe4" stroke-width="1.4"/></svg>
+      <svg class="ti" id="trayicon" viewBox="0 0 20 20"></svg>
+      <svg width="16" height="16" viewBox="0 0 16 16"><path d="M1.5 6a9.2 9.2 0 0 1 13 0M3.8 8.6a6 6 0 0 1 8.4 0M6.1 11.1a2.7 2.7 0 0 1 3.8 0" fill="none" stroke="#d9dbe4" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="13.4" r="1" fill="#d9dbe4"/></svg>
+      <svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z" fill="none" stroke="#d9dbe4" stroke-width="1.3" stroke-linejoin="round"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="#d9dbe4" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <div class="clock"><div id="clock"></div><div>14/12/2026</div></div>
+      <svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 11V7a4 4 0 0 1 8 0v4l1.2 1.4H2.8z M6.6 13.6a1.5 1.5 0 0 0 2.8 0" fill="none" stroke="#d9dbe4" stroke-width="1.3" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+  <div class="toast" id="toast">
+    <div class="app"><img src="../packaging/Assets/ListingLogo.png" alt=""><span>Remote Commander Tray</span></div>
+    <div class="tt" id="toastTitle"></div>
+    <div class="tb" id="toastBody"></div>
+  </div>
+  <div class="tip" id="tip"></div>
+  <div class="menu" id="menu"></div>
+</div>
+
+<svg class="cursor" id="cursor" viewBox="0 0 22 30" aria-hidden="true">
+  <path d="M2 2 L2 23 L7.4 17.8 L11 26.2 L14.4 24.7 L10.9 16.6 L18 16.6 Z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>
+
+<script>
+const LANG = new URLSearchParams(location.search).get("lang") === "zh" ? "zh" : "en";
+const T = 20;
+const COLOR = { Online: "#16A34A", Busy: "#D97706", Auth: "#7C3AED", Error: "#DC2626", Gray: "#6B7280" };
+const DOT = { green: "#4ade80", amber: "#f0a43a", red: "#f26b6b", violet: "#a78bfa", blue: "#7fb0ff" };
+const DEVICE = "STUDIO-PC";
+
+const COPY = {
+  en: {
+    title: "Remote Commander Tray",
+    tagline: "Keeps Desktop Commander Remote running, without a terminal window.",
+    today: "Today",
+    // Notification and tooltip text from src/RemoteCommanderTray/UI/UiStrings.cs.
+    launchTitle: "Remote Commander Tray is running",
+    launchBody: "Connecting to Desktop Commander…",
+    authTitle: "Remote Commander - sign-in needed",
+    authBody: "Finish the official Desktop Commander sign-in in your browser. Use Open sign-in page in the tray if no browser opens.",
+    tip: (s) => `Remote Commander - ${s} - ${DEVICE}`,
+    st: { Online: "Online", Offline: "Offline", Reconnecting: "Reconnecting", Connecting: "Connecting" },
+    menu: ["✓ Online - STUDIO-PC", "Last connected: 13:16", "-", "Restart connection", "Re-authenticate...", "Stop agent", "-",
+      "Open Remote MCP", "Open logs", "Copy diagnostics", "-", "Launch at sign-in", "Language / 语言", "About", "Exit"],
+    states: [
+      [0,    "amber",  "starting",       "launched at Windows sign-in",  "no terminal window to keep open"],
+      [3.4,  "green",  "online",         DEVICE,                         "connection status at a glance in the tray"],
+      [6.0,  "red",    "agent crashed",  "restarting in 5s",             "backoff 5s → 15s → 30s → 60s"],
+      [7.4,  "amber",  "reconnecting",   "attempt 1",                    "backoff 5s → 15s → 30s → 60s"],
+      [8.9,  "green",  "online",         DEVICE,                         "back on its own, nothing to click"],
+      [11.0, "violet", "sign-in needed", "click the notification",       "sign-in stays with the official CLI"],
+      [13.1, "amber",  "connecting",     "signed in",                    "sign-in stays with the official CLI"],
+      [14.6, "green",  "online",         DEVICE,                         "connection status at a glance in the tray"],
+      [15.6, "blue",   "tray menu",      "full lifecycle control",       "restart, re-authenticate, stop, logs, diagnostics"],
+      [19.4, "amber",  "starting",       "launched at Windows sign-in",  "no terminal window to keep open"],
+    ],
+    rows: [
+      [0.8,  "09:00", "Busy",  "Signed in to Windows", "the tray started the agent"],
+      [3.4,  "09:00", "Online","Online",               DEVICE],
+      [6.0,  "10:42", "Error", "Agent crashed",        "restarting in 5 seconds"],
+      [8.9,  "10:42", "Online","Online again",         "no click needed"],
+      [11.0, "13:15", "Auth",  "Sign-in expired",      "one click on the notification"],
+      [14.6, "13:16", "Online","Online",               "signed in again"],
+    ],
+  },
+  zh: {
+    title: "Remote Commander Tray",
+    tagline: "让 Desktop Commander Remote 在后台运行，不用一直开着终端窗口。",
+    today: "今天",
+    launchTitle: "Remote Commander Tray 已启动",
+    launchBody: "正在连接 Desktop Commander…",
+    authTitle: "Remote Commander · 需要登录",
+    authBody: "请在浏览器中完成 Desktop Commander 登录。如果浏览器未打开，请在托盘菜单中选择「打开登录页面」。",
+    tip: (s) => `Remote Commander · ${s} - ${DEVICE}`,
+    st: { Online: "已连接", Offline: "离线", Reconnecting: "正在重连", Connecting: "正在连接" },
+    menu: ["✓ 已连接 - STUDIO-PC", "上次连接：13:16", "-", "重新连接", "重新认证…", "停止 Agent", "-",
+      "打开 Remote MCP", "查看日志", "复制诊断信息", "-", "登录 Windows 时启动", "Language / 语言", "关于", "退出"],
+    states: [
+      [0,    "amber",  "正在启动",   "登录 Windows 时自动启动", "不用一直开着终端窗口"],
+      [3.4,  "green",  "已连接",     DEVICE,                    "托盘图标一眼看清连接状态"],
+      [6.0,  "red",    "Agent 崩溃", "5 秒后重启",              "重启间隔 5s → 15s → 30s → 60s"],
+      [7.4,  "amber",  "正在重连",   "第 1 次",                 "重启间隔 5s → 15s → 30s → 60s"],
+      [8.9,  "green",  "已连接",     DEVICE,                    "自己恢复，不用你动手"],
+      [11.0, "violet", "需要登录",   "点一下通知",              "登录全程交给官方命令行"],
+      [13.1, "amber",  "正在连接",   "已登录",                  "登录全程交给官方命令行"],
+      [14.6, "green",  "已连接",     DEVICE,                    "托盘图标一眼看清连接状态"],
+      [15.6, "blue",   "托盘菜单",   "完整控制",                "重新连接、重新认证、停止、日志、诊断"],
+      [19.4, "amber",  "正在启动",   "登录 Windows 时自动启动", "不用一直开着终端窗口"],
+    ],
+    rows: [
+      [0.8,  "09:00", "Busy",  "登录 Windows",  "托盘已启动 Agent"],
+      [3.4,  "09:00", "Online","已连接",        DEVICE],
+      [6.0,  "10:42", "Error", "Agent 崩溃",    "5 秒后自动重启"],
+      [8.9,  "10:42", "Online","重新上线",      "不用点任何东西"],
+      [11.0, "13:15", "Auth",  "登录已过期",    "点一下通知即可"],
+      [14.6, "13:16", "Online","已连接",        "重新登录完成"],
+    ],
+  },
+}[LANG];
+
+document.documentElement.lang = LANG === "zh" ? "zh-CN" : "en";
+const $ = (id) => document.getElementById(id);
+$("title").textContent = COPY.title;
+$("tagline").textContent = COPY.tagline;
+$("today").textContent = COPY.today;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const span = (t, a, b) => clamp((t - a) / (b - a));
+
+// Tray icon glyphs, after src/RemoteCommanderTray/UI/TrayIcons.cs (size 20).
+function iconSvg(kind, s = 20) {
+  const P = (f) => (f * s).toFixed(2);
+  const sw = Math.max(1.4, s * 0.12).toFixed(2);
+  const bg = { Online: COLOR.Online, Busy: COLOR.Busy, Auth: COLOR.Auth, Error: COLOR.Error, Gray: COLOR.Gray }[kind];
+  const pen = `fill="none" stroke="#fff" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"`;
+  let g = "";
+  if (kind === "Online") g = `<polyline points="${P(.27)},${P(.52)} ${P(.43)},${P(.69)} ${P(.75)},${P(.33)}" ${pen}/>`;
+  else if (kind === "Busy") g = [.27, .5, .73].map((x) => `<circle cx="${P(x)}" cy="${P(.5)}" r="${P(.085)}" fill="#fff"/>`).join("");
+  else if (kind === "Auth") g = `<circle cx="${P(.37)}" cy="${P(.63)}" r="${P(.15)}" ${pen}/><line x1="${P(.5)}" y1="${P(.52)}" x2="${P(.76)}" y2="${P(.26)}" ${pen}/><line x1="${P(.62)}" y1="${P(.4)}" x2="${P(.7)}" y2="${P(.48)}" ${pen}/>`;
+  else if (kind === "Error") g = `<line x1="${P(.32)}" y1="${P(.32)}" x2="${P(.68)}" y2="${P(.68)}" ${pen}/><line x1="${P(.68)}" y1="${P(.32)}" x2="${P(.32)}" y2="${P(.68)}" ${pen}/>`;
+  return `<circle cx="${s / 2}" cy="${s / 2}" r="${(s - 1.5) / 2}" fill="${bg}"/>${g}`;
+}
+
+// Timeline rows.
+const rowEls = COPY.rows.map(([, tm, kind, head, sub]) => {
+  const r = document.createElement("div");
+  r.className = "row";
+  r.innerHTML = `<span class="tm">${tm}</span><svg class="ic" viewBox="0 0 16 16">${iconSvg(kind, 16)}</svg><span class="tx"><b></b><span></span></span>`;
+  r.querySelector("b").textContent = head;
+  r.querySelector(".tx span").textContent = sub;
+  $("rows").appendChild(r);
+  return r;
+});
+
+// Context menu, item order from TrayApplicationContext.
+const menu = $("menu");
+const menuItems = COPY.menu.map((label, i) => {
+  if (label === "-") { const h = document.createElement("div"); h.className = "hr"; menu.appendChild(h); return h; }
+  const it = document.createElement("div");
+  it.className = "it" + (i < 2 ? " dis" : "");
+  if (i === 0) { it.textContent = label; }
+  else it.textContent = label;
+  if (label === "Launch at sign-in" || label === "登录 Windows 时启动") it.insertAdjacentHTML("afterbegin", '<span class="ck">✓</span>');
+  if (label.startsWith("Language")) it.insertAdjacentHTML("beforeend", '<span class="ar">›</span>');
+  menu.appendChild(it);
+  return it;
+});
+
+// Geometry inside the desk (984 x 408). Tray icon centre measured after layout.
+const DESK = { x: 28, y: 90 };
+const ic = $("trayicon").getBoundingClientRect();
+const ICON = { x: ic.left + ic.width / 2, y: ic.top + ic.height / 2 };
+const TASKBAR_TOP = 408 - 46;
+menu.style.left = ICON.x - DESK.x - 40 + "px";
+menu.style.top = TASKBAR_TOP - 6 - menu.offsetHeight + "px";
+
+function iconAt(t) {
+  if (t < 0.6 || t >= 19.75) return null;
+  if (t < 3.4) return "Busy";
+  if (t < 6.0) return "Online";
+  if (t < 7.4) return "Error";
+  if (t < 8.9) return "Busy";
+  if (t < 11.0) return "Online";
+  if (t < 13.1) return "Auth";
+  if (t < 14.6) return "Busy";
+  return "Online";
+}
+function tipText(t) {
+  if (t < 6.0) return COPY.tip(COPY.st.Online);
+  if (t < 7.4) return COPY.tip(COPY.st.Offline);
+  if (t < 8.9) return COPY.tip(COPY.st.Reconnecting);
+  return COPY.tip(COPY.st.Online);
+}
+
+window.render = function render(tIn) {
+  const t = ((tIn % T) + T) % T;
+
+  let st = COPY.states[0];
+  for (const s of COPY.states) if (t >= s[0]) st = s;
+  $("dot").style.background = DOT[st[1]];
+  $("state").textContent = st[2];
+  $("detail").textContent = st[3];
+  $("detail").style.color = DOT[st[1]];
+  $("l2").textContent = st[4];
+
+  // Tray icon.
+  const kind = iconAt(t);
+  const ti = $("trayicon");
+  ti.innerHTML = kind ? iconSvg(kind) : "";
+  ti.style.opacity = kind ? Math.min(span(t, 0.6, 0.8), 1 - span(t, 19.55, 19.75)) : 0;
+
+  // Clock.
+  $("clock").textContent = t < 6.0 || t >= 19.75 ? "09:00" : t < 10.8 ? "10:42" : t < 14.6 ? "13:15" : "13:16";
+
+  // Timeline rows appear as things happen; the newest one is highlighted.
+  let newest = -1;
+  rowEls.forEach((r, i) => {
+    const a = COPY.rows[i][0];
+    const op = span(t, a, a + 0.3) * (1 - span(t, 19.3, 19.7));
+    r.style.opacity = op;
+    r.style.transform = `translateY(${(1 - span(t, a, a + 0.3)) * 6}px)`;
+    if (t >= a) newest = i;
+  });
+  rowEls.forEach((r, i) => (r.style.background = i === newest && t < 19.3 ? "rgba(255,255,255,.05)" : "transparent"));
+
+  // Notifications above the tray.
+  const toast = $("toast");
+  const launch = Math.min(span(t, 0.9, 1.2), 1 - span(t, 3.0, 3.3));
+  const auth = Math.min(span(t, 11.2, 11.5), 1 - span(t, 12.9, 13.1));
+  if (launch > 0) {
+    $("toastTitle").textContent = COPY.launchTitle; $("toastBody").textContent = COPY.launchBody;
+    toast.style.opacity = launch; toast.style.transform = `translateY(${(1 - span(t, 0.9, 1.2)) * 14}px)`;
+  } else if (auth > 0) {
+    $("toastTitle").textContent = COPY.authTitle; $("toastBody").textContent = COPY.authBody;
+    toast.style.opacity = auth; toast.style.transform = `translateY(${(1 - span(t, 11.2, 11.5)) * 14}px)`;
+  } else toast.style.opacity = 0;
+  toast.style.top = TASKBAR_TOP - 10 - toast.offsetHeight + "px";
+  toast.style.background = t > 12.6 && t < 12.9 ? "#34353d" : "#2a2b31";
+
+  // Hover tooltip while the pointer rests on the icon.
+  const tip = $("tip");
+  const tipOn = Math.min(span(t, 4.3, 4.5), 1 - span(t, 9.4, 9.6));
+  tip.style.opacity = tipOn;
+  tip.textContent = tipText(t);
+  tip.style.left = ICON.x - DESK.x - tip.offsetWidth / 2 + "px";
+  tip.style.top = TASKBAR_TOP - 8 - tip.offsetHeight + "px";
+
+  // Context menu.
+  const menuOn = Math.min(span(t, 16.0, 16.1), 1 - span(t, 19.1, 19.2));
+  menu.style.opacity = menuOn;
+  const hotOrder = [[16.5, 3], [17.0, 5], [17.5, 8], [18.0, 9], [18.6, 3]];
+  let hot = -1;
+  for (const [a, i] of hotOrder) if (t >= a) hot = i;
+  menuItems.forEach((m, i) => m.classList && m.classList.toggle("hot", i === hot && t < 19.1));
+
+  // Pointer path.
+  const cur = $("cursor");
+  const tb = toast.getBoundingClientRect();
+  const toastPt = { x: tb.left + 160, y: tb.top + 50 };
+  const off = { x: 760, y: 300 };
+  const itemPt = (i) => { const r = menuItems[i].getBoundingClientRect(); return { x: r.left + 90, y: r.top + 12 }; };
+  let p = off, cop = 0;
+  const move = (a, b, t0, t1) => { const k = ease(span(t, t0, t1)); return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) }; };
+  if (t >= 3.6 && t < 4.3) { p = move(off, ICON, 3.6, 4.3); cop = span(t, 3.6, 3.8); }
+  else if (t >= 4.3 && t < 9.4) { p = ICON; cop = 1; }
+  else if (t >= 9.4 && t < 10.0) { p = move(ICON, off, 9.4, 10.0); cop = 1 - span(t, 9.8, 10.0); }
+  else if (t >= 11.9 && t < 12.6) { p = move(off, toastPt, 11.9, 12.6); cop = span(t, 11.9, 12.1); }
+  else if (t >= 12.6 && t < 13.6) { p = move(toastPt, off, 13.0, 13.6); cop = 1 - span(t, 13.4, 13.6); }
+  else if (t >= 15.3 && t < 16.0) { p = move(off, ICON, 15.3, 16.0); cop = span(t, 15.3, 15.5); }
+  else if (t >= 16.0 && t < 16.5) { p = ICON; cop = 1; }
+  else if (t >= 16.5 && t < 19.4) {
+    const stops = [[16.5, 3], [17.0, 5], [17.5, 8], [18.0, 9], [18.6, 3]];
+    let a = ICON, b = ICON, t0 = 16.2, t1 = 16.5;
+    for (let i = 0; i < stops.length; i++) {
+      if (t >= stops[i][0] - 0.3) { a = i ? itemPt(stops[i - 1][1]) : ICON; b = itemPt(stops[i][1]); t0 = stops[i][0] - 0.3; t1 = stops[i][0]; }
+    }
+    p = t >= 19.1 ? move(itemPt(3), off, 19.1, 19.4) : move(a, b, t0, t1);
+    cop = 1 - span(t, 19.2, 19.4);
+  }
+  cur.style.transform = `translate(${p.x - 2}px,${p.y - 2}px)`;
+  cur.style.opacity = cop;
+};
+render(0);
+</script>
+</body>
+</html>
