@@ -243,7 +243,7 @@ dotnet publish src/RemoteCommanderTray/RemoteCommanderTray.csproj -c Release -r 
 Each publish produces a single self-contained `RemoteCommanderTray.exe` (~60 MB).
 Trimming stays off: WinForms is not trim-safe.
 
-The full solution tests require Windows and run on native x64 and ARM64 CI with .NET 8.
+The full solution tests require Windows and run on native x64 and ARM64 CI with .NET 10.
 Ubuntu CI also tests the portable .NET Core and separately exercises the Linux Beta package. The Core suite can run on Linux/macOS:
 
 ```sh
@@ -257,12 +257,12 @@ manual release acceptance that is not implied by a green build.
 
 | Project | Target | Contents |
 | --- | --- | --- |
-| `src/RemoteCommanderTray.Core` | `net8.0` | Log parsing, state machine, supervisor, settings, logging, diagnostics |
-| `src/RemoteCommanderTray` | `net8.0-windows` | WinForms tray UI, real process launching, job object, registry startup |
+| `src/RemoteCommanderTray.Core` | `net10.0` | Log parsing, state machine, supervisor, settings, logging, diagnostics |
+| `src/RemoteCommanderTray` | `net10.0-windows` | WinForms tray UI, real process launching, job object, registry startup |
 | [`linux/`](linux) | Linux Beta | Desktop control window and per-user systemd service |
-| `tests/RemoteCommanderTray.Core.Tests` | `net8.0` | Deterministic lifecycle, parsing, privacy and settings tests |
-| `tests/RemoteCommanderTray.Windows.Tests` | `net8.0-windows` | Actual Job Objects, registry adapters and STA tray controls |
-| `tests/RemoteCommanderTray.ProcessProbe` | `net8.0` | Test-only synthetic children, no network or credentials |
+| `tests/RemoteCommanderTray.Core.Tests` | `net10.0` | Deterministic lifecycle, parsing, privacy and settings tests |
+| `tests/RemoteCommanderTray.Windows.Tests` | `net10.0-windows` | Actual Job Objects, registry adapters and STA tray controls |
+| `tests/RemoteCommanderTray.ProcessProbe` | `net10.0` | Test-only synthetic children, no network or credentials |
 
 The split is the point: status parsing and state rules are portable and unit-tested,
 and the Windows-only code stays thin.

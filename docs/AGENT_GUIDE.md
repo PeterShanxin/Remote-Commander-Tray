@@ -1,7 +1,7 @@
 # Agent Guide
 
 Remote Commander Tray manages the official Desktop Commander Remote Device.
-The Windows tray uses C# 12, .NET 8 and WinForms on x64 and ARM64.
+The Windows tray uses C# 12, .NET 10 and WinForms on x64 and ARM64.
 [Linux Beta](LINUX_BETA.md) uses a desktop control window and a systemd user service.
 
 ## Source of truth

@@ -11,12 +11,12 @@ permissions:
 
 jobs:
   core:
-    name: Portable Core (.NET 8 / Ubuntu)
+    name: Portable Core (.NET 10 / Ubuntu)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "8.0.x"
+          dotnet-version: "10.0.x"
       - run: dotnet test tests/RemoteCommanderTray.Core.Tests/RemoteCommanderTray.Core.Tests.csproj -c Release
