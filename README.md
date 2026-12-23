@@ -141,9 +141,13 @@ Ordinary reconnects are silent.
 4. shows the sign-in page and code that the official CLI prints.
 
 The tray never reads, writes, copies or parses `device.json`, and never implements any
-part of the OAuth flow. A failed or timed-out logout leaves the agent stopped and
-reports failure instead of pretending to sign in successfully. Terminal session loss
-and expired sign-in prompts pause for user action with one notification: the tray does
+part of the OAuth flow. Since CLI 0.3.2, logout also revokes the device on the server
+and keeps the saved credentials until the server confirms. A failed or timed-out logout
+leaves the agent stopped and reports failure instead of pretending to sign in
+successfully. Retry it, or select **Restart connection** to keep the current sign-in.
+If the sign-in was already lost, the tray starts the agent for a new sign-in even when
+logout fails; remove the old device in the Desktop Commander dashboard. Terminal session
+loss and denied or expired sign-in prompts pause for user action with one notification: the tray does
 not repeatedly open browsers or delete credentials automatically.
 
 ## Files

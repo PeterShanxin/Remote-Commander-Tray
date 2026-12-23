@@ -7,6 +7,9 @@ namespace RemoteCommanderTray.Core;
 public sealed class AgentSupervisor : IAsyncDisposable
 {
     private static readonly TimeSpan StopGracePeriod = TimeSpan.FromSeconds(5);
+    // Logout is several CLI requests of up to 30 seconds each, after a lock left by the
+    // stopped agent has gone stale, which also takes 30 seconds.
+    private static readonly TimeSpan LogoutTimeout = TimeSpan.FromSeconds(150);
     private static readonly TimeSpan HealthInterval = TimeSpan.FromSeconds(15);
     private readonly AgentStateMachine _machine;
     private readonly AgentOutputParser _parser = new();
@@ -39,6 +42,7 @@ public sealed class AgentSupervisor : IAsyncDisposable
     private bool _startFailureNotified;
     private bool _authNotified;
     private bool _sessionLossHandled;
+    private bool _signOutFailed;
     private string _launchDescription = "(not resolved)";
 
     public AgentSupervisor(
@@ -119,8 +123,8 @@ public sealed class AgentSupervisor : IAsyncDisposable
         finally { _mutex.Release(); }
     }
 
-    /// <summary>Only the official CLI may remove its credentials. A failed logout is
-    /// not reported as successful sign-in and never starts a second agent.</summary>
+    /// <summary>Only the official CLI may remove its credentials. A failed logout is not
+    /// reported as successful sign-in, and starts an agent only when the sign-in was already lost.</summary>
     public async Task ReauthenticateAsync()
     {
         await _mutex.WaitAsync().ConfigureAwait(false);
@@ -128,10 +132,14 @@ public sealed class AgentSupervisor : IAsyncDisposable
         {
             if (_disposed || _cleanupFailed) return;
             CancelPendingRestart();
+            // The CLI already waits for a sign-in or has lost its session. Its logout can then
+            // fail for good, so that must not block the new sign-in. After a failed sign-out
+            // the account may still be signed in: that one is retried.
+            var signInLost = Snapshot.State == AgentState.AuthenticationRequired && !_signOutFailed;
             await StopCoreAsync().ConfigureAwait(false);
             if (_disposed) return;
 
-            // Logout can take up to 30 seconds. Publish the teardown now: leaving the
+            // Logout can take a while. Publish the teardown now: leaving the
             // previous generation's snapshot in place would keep showing Online while no
             // agent exists at all.
             _machine.OnProcessExited(null, userRequested: true);
@@ -142,7 +150,7 @@ public sealed class AgentSupervisor : IAsyncDisposable
             AgentCommandResult result;
             try
             {
-                result = await _factory.RunOnceAsync(resolution.Spec, TimeSpan.FromSeconds(30), _shutdown.Token)
+                result = await _factory.RunOnceAsync(resolution.Spec, LogoutTimeout, _shutdown.Token)
                     .ConfigureAwait(false);
             }
             catch (AgentCleanupException)
@@ -157,7 +165,7 @@ public sealed class AgentSupervisor : IAsyncDisposable
             catch (Exception ex)
             {
                 _log.Write(LogSource.Tray, $"Logout failed ({ex.GetType().Name}).");
-                _machine.OnSessionLost("Sign-out failed. Retry Re-authenticate.");
+                await OnLogoutFailedAsync(signInLost, "Sign-out failed. Retry, or Restart connection.").ConfigureAwait(false);
                 return;
             }
             if (_disposed) return;
@@ -165,13 +173,15 @@ public sealed class AgentSupervisor : IAsyncDisposable
             var logoutParser = new AgentOutputParser();
             foreach (var line in result.Output.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
             {
-                _log.Write(LogSource.Agent, AgentLogPolicy.Sanitize(line, logoutParser.Parse(line)));
+                var signal = logoutParser.Parse(line);
+                signInLost |= signal.Kind == AgentSignalKind.SavedSignInUnusable;
+                _log.Write(LogSource.Agent, AgentLogPolicy.Sanitize(line, signal));
                 _verboseLog?.Write(LogSource.Agent, line);
             }
             if (!result.Succeeded)
             {
                 _log.Write(LogSource.Tray, $"Logout did not succeed (exit {result.ExitCode?.ToString() ?? "unknown"}).");
-                _machine.OnSessionLost("Sign-out did not complete. Retry Re-authenticate.");
+                await OnLogoutFailedAsync(signInLost, "Sign-out did not complete. Retry, or Restart connection.").ConfigureAwait(false);
                 return;
             }
 
@@ -184,6 +194,21 @@ public sealed class AgentSupervisor : IAsyncDisposable
             await StartCoreAsync(authenticationAlreadyNotified: true).ConfigureAwait(false);
         }
         finally { _mutex.Release(); }
+    }
+
+    private async Task OnLogoutFailedAsync(bool signInLost, string reason)
+    {
+        if (!signInLost)
+        {
+            _signOutFailed = true;
+            _machine.OnSessionLost(reason);
+            return;
+        }
+
+        // A plain start tries the saved credentials and asks for a sign-in when they fail.
+        _log.Write(LogSource.Tray, "The saved sign-in was already lost; starting the agent for a new one.");
+        ResetFailures();
+        await StartCoreAsync().ConfigureAwait(false);
     }
 
     private void WantAgent()
@@ -218,6 +243,7 @@ public sealed class AgentSupervisor : IAsyncDisposable
                 _errorParser.Reset();
                 _sessionLossHandled = false;
                 _remoteShutdownRequested = false;
+                _signOutFailed = false;
                 _authNotified = authenticationAlreadyNotified;
                 _process = process;
                 _runStartedUtc = _clock();

@@ -35,6 +35,8 @@ reconnect/recovery without process replacement, ANSI decoration, and a ready dev
 remaining Online after the five-minute stall deadline. Negative cases retain JSON,
 quoted strings, arrays, unknown or malformed bracket prefixes, and multiline tool
 results as payload. Authentication details and tool content remain absent from logs.
+CLI 0.3.9 fixtures cover denied and expired sign-in, sign-in after session loss, refused
+logout, session renewal while online and a rejoined channel that is not yet reachable.
 
 ## Ubuntu checks
 
