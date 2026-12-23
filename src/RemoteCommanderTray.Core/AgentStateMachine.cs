@@ -18,6 +18,7 @@ public sealed class AgentStateMachine
     private AgentSnapshot _snapshot = AgentSnapshot.Initial;
     private bool _deviceReadySeen;
     private bool _onlineReportPredatesSleep;
+    private bool _suspended;
 
     public AgentStateMachine(Func<DateTimeOffset>? clock = null)
     {
@@ -47,6 +48,7 @@ public sealed class AgentStateMachine
     {
         lock (_gate)
         {
+            _suspended = true;
             _onlineReportPredatesSleep = _snapshot.State is AgentState.Online or AgentState.Unconfirmed;
         }
     }
@@ -57,12 +59,21 @@ public sealed class AgentStateMachine
         {
             var hadOnlineReport = _onlineReportPredatesSleep;
             _onlineReportPredatesSleep = false;
-            if (!hadOnlineReport || !s.AgentWanted || !s.ProcessRunning) return s;
+            var slept = _suspended;
+            _suspended = false;
+            if (!s.AgentWanted || !s.ProcessRunning) return s;
+            // Time asleep is not time spent trying to connect.
+            if (slept && s.State is (AgentState.Connecting or AgentState.Starting))
+                return s with { StateSinceUtc = _clock() };
+            if (!hadOnlineReport) return s;
             // A second sleep during the grace period starts a full window at the new wake.
             return s.State is AgentState.Online or AgentState.Unconfirmed
                 ? s with { State = AgentState.Unconfirmed, StateSinceUtc = _clock() } : s;
         });
     }
+
+    /// <summary>Windows announced suspend and has not delivered the matching resume.</summary>
+    internal bool IsSuspended { get { lock (_gate) return _suspended; } }
 
     internal void RestoreOnlineAfterQuietWake(TimeSpan grace)
         => Update(s => s.State == AgentState.Unconfirmed && !_onlineReportPredatesSleep &&

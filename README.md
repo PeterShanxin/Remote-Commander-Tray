@@ -173,7 +173,7 @@ review. Neither current nor historical logs are included by **Copy diagnostics**
 | `agentExecutable` | `null` | Override the auto-detected CLI path |
 | `agentArguments` | `null` | Arguments inserted before `remote` |
 | `remoteMcpUrl` | `https://mcp.desktopcommander.app` | Opened by "Open Remote MCP" |
-| `stalledConnectionMinutes` | `5` | How long a stuck reconnect runs before you are told |
+| `stalledConnectionMinutes` | `5` | How long a stuck reconnect runs, not counting sleep, before you are told |
 | `startFailureAlertThreshold` | `3` | Consecutive failed starts before you are told |
 | `healthyRunSeconds` | `60` | A run this long resets the restart backoff |
 | `wakeGraceSeconds` | `180` | Seconds to wait after wake before showing Online again if the CLI stays quiet (minimum 90) |
