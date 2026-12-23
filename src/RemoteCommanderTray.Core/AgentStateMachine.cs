@@ -284,6 +284,10 @@ public sealed class AgentStateMachine
                     : s;
 
             case AgentSignalKind.StartupFailed:
+                // The CLI also prints this when a sign-in is denied or its code expires. Stay
+                // on the sign-in, or the exit counts as a crash and a retry opens the browser.
+                if (s.State == AgentState.AuthenticationRequired && s.VerificationUri is not null)
+                    return s;
                 return Transition(
                     s with { LastError = NullIfBlank(signal.Value) ?? "Device startup failed." },
                     AgentState.Error);

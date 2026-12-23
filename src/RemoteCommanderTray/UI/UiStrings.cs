@@ -208,7 +208,7 @@ internal sealed class UiStrings
             [TextId.Close] = ("Close", "关闭"),
             [TextId.AboutDescription] = ("A tray companion that runs and supervises the official Desktop Commander Remote Device. It never handles sign-in tokens: authentication, device identity and the Remote MCP connection all stay with the official CLI.", "本托盘程序负责启动并监控官方 Desktop Commander Remote Device。它不处理登录令牌；认证、设备身份和远程 MCP 连接均由官方命令行程序管理。"),
             [TextId.ReauthenticateTitle] = ("Re-authenticate", "重新认证"),
-            [TextId.ReauthenticatePrompt] = ("Sign out of Desktop Commander on this device and sign in again?\n\nThe official Desktop Commander CLI clears its own saved credentials and opens your browser. Remote Commander Tray never reads or stores them.", "要在此设备上退出 Desktop Commander 并重新登录吗？\n\n官方命令行程序将自行清除保存的凭据并打开浏览器；托盘程序不会读取或保存凭据。"),
+            [TextId.ReauthenticatePrompt] = ("Sign out of Desktop Commander on this device and sign in again?\n\nThe official Desktop Commander CLI signs this device out and opens your browser. Remote Commander Tray never reads or stores them.", "要在此设备上退出 Desktop Commander 并重新登录吗？\n\n官方命令行程序会让此设备退出登录，并打开浏览器；托盘程序不会读取或保存凭据。"),
             [TextId.NoSignInPage] = ("No sign-in page has been reported yet. Open logs to see what the agent is doing.", "Agent 尚未提供登录页面。请查看日志以了解当前状态。"),
             [TextId.SignInCodeCopied] = ("Sign-in code copied.", "登录验证码已复制。"),
             [TextId.LogFolderUnavailable] = ("Could not open the log folder:\n{0}", "无法打开日志文件夹：\n{0}"),

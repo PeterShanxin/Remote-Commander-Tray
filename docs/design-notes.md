@@ -74,7 +74,17 @@ reconnect interval and can raise the existing stalled-connection notice.
 
 Terminal session loss or an expired authorization prompt pauses for explicit user
 re-authentication with one actionable notice, rather than looping browser launches.
-A failed logout cannot be presented as successful sign-in or start a replacement.
+A denied or expired sign-in code also prints “Device startup failed”; it stays a sign-in
+wait. A startup failure before the sign-in page or after “Device verified” is a crash and retries.
+
+Since CLI 0.3.2, `remote --logout` revokes the device on the server and keeps the saved
+credentials until the server confirms. Re-authenticate always runs it. When the CLI was
+waiting for a sign-in, had lost its session or reports the saved credentials as unusable,
+logout may never succeed, so its failure does not block the start. That start may still
+restore the old session if the server accepts it. Any other failed logout may leave the
+account signed in: it cannot be presented as a successful sign-in or start a replacement,
+and the next Re-authenticate runs logout again.
+Logout may take 150 seconds: several CLI requests of up to 30 seconds and a 30-second stale lock.
 Exit cancels an active logout and waits for its process group to be cleaned up.
 If either group fails cleanup, the tray reports the error and blocks further launches.
 Notification clicks resolve the current prompt, not an old cached authorization URL.

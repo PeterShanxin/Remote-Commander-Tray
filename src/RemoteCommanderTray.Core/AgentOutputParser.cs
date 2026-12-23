@@ -21,6 +21,18 @@ namespace RemoteCommanderTray.Core;
 /// </remarks>
 public sealed partial class AgentOutputParser
 {
+    private const string LogoutFailed = "Logout did not complete:";
+
+    // Since CLI 0.3.2, logout must be confirmed by the server and keeps the credentials
+    // otherwise. For these reasons a retry can never succeed.
+    private static readonly string[] UnusableSignIn =
+    [
+        "Saved session is no longer usable",
+        "No usable saved device session",
+        "Saved session belongs to another or unknown backend",
+        "Saved device configuration cannot be read",
+    ];
+
     private bool _awaitingVerificationUri;
     private bool _awaitingUserCode;
     private bool _awaitingToolPayload;
@@ -112,8 +124,12 @@ public sealed partial class AgentOutputParser
             return new AgentSignal(AgentSignalKind.ConnectedToRemote);
         }
 
+        if (line.StartsWith("Remote session restored", StringComparison.OrdinalIgnoreCase))
+        {
+            return new AgentSignal(AgentSignalKind.SessionRenewed);
+        }
+
         if (line.StartsWith("Session restored", StringComparison.OrdinalIgnoreCase)
-            || line.StartsWith("Remote session restored", StringComparison.OrdinalIgnoreCase)
             || line.StartsWith("Found persisted session", StringComparison.OrdinalIgnoreCase))
         {
             return new AgentSignal(AgentSignalKind.SessionRestored);
@@ -150,7 +166,8 @@ public sealed partial class AgentOutputParser
             return AgentSignal.None;
         }
 
-        if (line.StartsWith("Authorization successful", StringComparison.OrdinalIgnoreCase))
+        if (line.StartsWith("Device verified", StringComparison.OrdinalIgnoreCase)
+            || line.StartsWith("Authorization successful", StringComparison.OrdinalIgnoreCase))
         {
             _awaitingVerificationUri = _awaitingUserCode = false;
             return new AgentSignal(AgentSignalKind.AuthorizationSucceeded);
@@ -165,6 +182,12 @@ public sealed partial class AgentOutputParser
         if (line.StartsWith("Remote session expired", StringComparison.OrdinalIgnoreCase))
         {
             return new AgentSignal(AgentSignalKind.SessionExpired, line);
+        }
+
+        if (line.StartsWith(LogoutFailed, StringComparison.OrdinalIgnoreCase)
+            && UnusableSignIn.Any(reason => Rest(line, LogoutFailed).StartsWith(reason, StringComparison.OrdinalIgnoreCase)))
+        {
+            return new AgentSignal(AgentSignalKind.SavedSignInUnusable);
         }
 
         // Ready block.
@@ -221,6 +244,7 @@ public sealed partial class AgentOutputParser
             || line.StartsWith("Channel closed", StringComparison.OrdinalIgnoreCase)
             || line.StartsWith("Channel subscription timed out", StringComparison.OrdinalIgnoreCase)
             || line.StartsWith("Recreating channel", StringComparison.OrdinalIgnoreCase)
+            || line.StartsWith("Channel joined but the device row could not be updated", StringComparison.OrdinalIgnoreCase)
             || line.StartsWith("Presence track failed", StringComparison.OrdinalIgnoreCase)
             || line.StartsWith("Presence track not acknowledged", StringComparison.OrdinalIgnoreCase))
         {

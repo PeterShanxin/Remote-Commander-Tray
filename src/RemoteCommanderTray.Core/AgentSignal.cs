@@ -21,6 +21,9 @@ public enum AgentSignalKind
     /// <summary>"Session restored" - persisted credentials were accepted.</summary>
     SessionRestored,
 
+    /// <summary>"Remote session restored after a transient sign-out". The channel was never dropped.</summary>
+    SessionRenewed,
+
     /// <summary>"Authenticating with Remote MCP server" / "Starting device authorization flow".</summary>
     AuthenticationStarted,
 
@@ -30,7 +33,7 @@ public enum AgentSignalKind
     /// <summary>The user code printed by the device authorization flow.</summary>
     UserCode,
 
-    /// <summary>"Authorization successful".</summary>
+    /// <summary>"Device verified" / "Authorization successful".</summary>
     AuthorizationSucceeded,
 
     /// <summary>Persisted credentials were rejected or the device was revoked.</summary>
@@ -62,6 +65,10 @@ public enum AgentSignalKind
 
     /// <summary>"Remote session expired and could not be renewed."</summary>
     SessionExpired,
+
+    /// <summary>Logout was refused because the saved credentials no longer sign in. A plain
+    /// start reads the same credentials and asks for a new sign-in.</summary>
+    SavedSignInUnusable,
 
     /// <summary>"Device startup failed: ...".</summary>
     StartupFailed,
