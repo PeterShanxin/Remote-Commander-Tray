@@ -66,7 +66,12 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _strings = new UiStrings(settings.Language);
 
         var machine = new AgentStateMachine();
-        _marshal = new TrayMessageWindow(machine);
+        var window = new TrayMessageWindow(machine);
+        // Windows can close this window directly (taskkill, Restart Manager, sign-out).
+        // It is then disposed, so nothing could render or reach ExitThread afterwards.
+        // Ending the loop here lets Dispose drain the agent.
+        window.FormClosed += (_, _) => OnMessageWindowClosed();
+        _marshal = window;
         _ = _marshal.Handle; // Receive broadcasts without showing a window.
 
         _processFactory = new WindowsAgentProcessFactory();
@@ -464,6 +469,17 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _log.Write(LogSource.Tray, "Exit requested; stopping agent.");
 
         _ = ShutdownAsync();
+    }
+
+    private void OnMessageWindowClosed()
+    {
+        if (!_exiting)
+        {
+            _exiting = true;
+            _notifyIcon.Visible = false;
+            _log.Write(LogSource.Tray, "Windows closed the tray; stopping agent.");
+        }
+        ExitThread();
     }
 
     private async Task ShutdownAsync()

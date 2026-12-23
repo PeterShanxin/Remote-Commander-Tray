@@ -24,6 +24,8 @@ Queued callbacks are observed, canceled or awaited during shutdown.
 The tray shows Stopping during process-group cleanup. The UI reads the current
 status when it handles a queued update so an older Online event cannot replace
 a newer stop.
+A close request to the tray's hidden window, from `taskkill` without `/F`, Restart
+Manager or Windows sign-out, ends the tray and drains the agent like **Exit**.
 
 Each real process is created with PROC_THREAD_ATTRIBUTE_JOB_LIST and HANDLE_LIST:
 it is contained from its first instruction and inherits only its stdio handles, not
