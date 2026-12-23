@@ -61,6 +61,10 @@ attempts to recreate a joined channel when its last confirmed heartbeat is over
 of 85 seconds. The default allows a further 95 seconds for scheduling delays.
 A second sleep during this window starts a new grace period on the next wake.
 
+An agent that was starting or connecting when Windows slept gets a full
+`stalledConnectionMinutes` interval from the wake, because the CLI was suspended too.
+The health check does not report a stall between the suspend and resume broadcasts.
+
 Grace expiry changes the displayed state without recording a new connection,
 restarting the agent or notifying the user. The healthy-run backoff reset still
 uses the original online interval. A reported disconnect starts the normal

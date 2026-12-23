@@ -434,6 +434,9 @@ public sealed class AgentSupervisor : IAsyncDisposable
             lock (_callbackGate)
             {
                 if (_disposed) return;
+                // Read before the snapshot: the timer can fire after wake but before Windows
+                // delivers resume, and a snapshot from before resume still counts the sleep.
+                var suspended = _machine.IsSuspended;
                 var snapshot = Snapshot;
                 if (snapshot.State is AgentState.Online or AgentState.Unconfirmed)
                 {
@@ -443,7 +446,7 @@ public sealed class AgentSupervisor : IAsyncDisposable
                         _machine.RestoreOnlineAfterQuietWake(TimeSpan.FromSeconds(settings.WakeGraceSeconds));
                     return;
                 }
-                if (!_agentWanted || !snapshot.ProcessRunning || _stallNotified ||
+                if (suspended || !_agentWanted || !snapshot.ProcessRunning || _stallNotified ||
                     snapshot.State is not (AgentState.Connecting or AgentState.Starting)) return;
                 var elapsed = _clock() - snapshot.StateSinceUtc;
                 if (elapsed < TimeSpan.FromMinutes(_settings().StalledConnectionMinutes)) return;
