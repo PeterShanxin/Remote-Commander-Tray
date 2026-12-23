@@ -191,7 +191,7 @@ dotnet publish src/RemoteCommanderTray/RemoteCommanderTray.csproj -c Release -r 
 dotnet publish src/RemoteCommanderTray/RemoteCommanderTray.csproj -c Release -r win-arm64 -o publish/win-arm64
 ```
 
-每次 publish 产出单个 self-contained 的 `RemoteCommanderTray.exe`（约 60 MB）。
+每次 publish 产出单个 self-contained 的 `RemoteCommanderTray.exe`（约 50 MB）。
 不开启 trimming：WinForms 不是 trim-safe 的。
 
 Windows x64 和 ARM64 跑 Windows CI。Ubuntu CI 单独跑 .NET Core 测试，也验证 Linux Beta 的安装包和服务。Linux/macOS 可以运行核心测试：

@@ -240,7 +240,7 @@ dotnet publish src/RemoteCommanderTray/RemoteCommanderTray.csproj -c Release -r 
 dotnet publish src/RemoteCommanderTray/RemoteCommanderTray.csproj -c Release -r win-arm64 -o publish/win-arm64
 ```
 
-Each publish produces a single self-contained `RemoteCommanderTray.exe` (~60 MB).
+Each publish produces a single self-contained `RemoteCommanderTray.exe` (~50 MB).
 Trimming stays off: WinForms is not trim-safe.
 
 The full solution tests require Windows and run on native x64 and ARM64 CI with .NET 10.
