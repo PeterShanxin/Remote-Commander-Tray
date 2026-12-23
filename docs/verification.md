@@ -2,7 +2,7 @@
 
 ## Automated suite
 
-Run on Windows with the .NET 8 SDK:
+Run on Windows with the .NET 10 SDK:
 
 ```powershell
 dotnet build RemoteCommanderTray.sln -c Release
@@ -18,7 +18,7 @@ native scenarios, including owner-crash cleanup and environment inheritance. Win
 tests add 13 cases covering actual process/job lifetime, isolated registry adapters
 and STA WinForms tray controls. Build the solution before running the standalone
 integration harness; `dotnet test` alone does not build that executable.
-CI runs the full suite on native x64 and ARM64 Windows with .NET 8, then publishes
+CI runs the full suite on native x64 and ARM64 Windows with .NET 10, then publishes
 both architectures. Publishing alone is not counted as native runtime verification.
 
 Coverage includes synchronous Start output/exit, queued stale exit/session callbacks,

@@ -92,7 +92,8 @@ public sealed class ConcurrentRevisionTests : IAsyncLifetime
         old.Emit("Channel subscribed");
         old.Emit("Device ready:");
         old.Emit("Remote session expired and could not be renewed.");
-        Assert.Equal(AgentState.AuthenticationRequired, _supervisor.Snapshot.State);
+        // The queued teardown shows Stopping on its way back to the sign-in state.
+        await Until(() => old.StopRequested && _supervisor.Snapshot.State == AgentState.AuthenticationRequired);
         Assert.True(_supervisor.Snapshot.RequiresReauthentication);
         Assert.Single(_notices, n => n.Kind == NotificationKind.AuthenticationRequired);
         Assert.Equal(1, _factory.CreatedCount);

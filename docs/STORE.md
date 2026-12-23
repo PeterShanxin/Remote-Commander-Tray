@@ -16,7 +16,7 @@ Center. The **Store package** workflow builds and validates packages; it
 does not submit them. The separate release sync below automates submission
 after it is enabled.
 
-For a local build, install .NET SDK 8 and Windows SDK (MakeAppx), then run:
+For a local build, install .NET SDK 10 and Windows SDK (MakeAppx), then run:
 
 ```powershell
 [xml]$props = Get-Content Directory.Build.props -Raw
