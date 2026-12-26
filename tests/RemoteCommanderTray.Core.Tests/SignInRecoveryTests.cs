@@ -48,21 +48,26 @@ public sealed class SignInRecoveryTests : IAsyncLifetime
         Assert.Single(_notices, n => n.Kind == NotificationKind.AuthenticationRequired);
     }
 
-    [Theory]
-    [InlineData(false)] // Failed before a sign-in page was shown.
-    [InlineData(true)]  // Signed in, then registration failed.
-    public async Task A_failure_outside_the_sign_in_wait_still_retries(bool verified)
+    [Fact]
+    public async Task Fetch_failure_before_the_sign_in_page_does_not_request_user_action()
     {
         var agent = _factory.Latest;
-        if (verified)
-        {
-            ShowSignIn(agent);
-            agent.Emit("[10:11:13] ✅ Device verified");
-            Assert.Equal(AgentState.Connecting, _supervisor.Snapshot.State);
-            Assert.Null(_supervisor.Snapshot.VerificationUri);
-            Assert.Null(_supervisor.Snapshot.UserCode);
-        }
-        else agent.Emit("[10:11:12] 🔐 Authenticating with Remote MCP server...");
+        agent.Emit("[10:11:12] 🔐 Authenticating with Remote MCP server...");
+        FailStartup(agent, "fetch failed");
+
+        await Until(() => _factory.CreatedCount == 2);
+        Assert.DoesNotContain(_notices, n => n.Kind == NotificationKind.AuthenticationRequired);
+    }
+
+    [Fact]
+    public async Task A_registration_failure_after_sign_in_still_retries()
+    {
+        var agent = _factory.Latest;
+        ShowSignIn(agent);
+        agent.Emit("[10:11:13] ✅ Device verified");
+        Assert.Equal(AgentState.Connecting, _supervisor.Snapshot.State);
+        Assert.Null(_supervisor.Snapshot.VerificationUri);
+        Assert.Null(_supervisor.Snapshot.UserCode);
         FailStartup(agent, "fetch failed");
 
         await Until(() => _factory.CreatedCount == 2);
