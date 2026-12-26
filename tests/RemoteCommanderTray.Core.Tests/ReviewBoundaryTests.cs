@@ -80,7 +80,7 @@ public sealed class ReviewBoundaryTests
     [Fact] public async Task Auth_timeout_does_not_automatically_restart_the_browser_flow()
     {
         await using var h = new Harness(); await h.Supervisor.StartAsync();
-        h.Factory.Last.Emit("Starting device authorization flow..."); h.Factory.Last.Crash();
+        h.Factory.Last.Emit("Please complete authentication:"); h.Factory.Last.Crash();
         await Until(() => h.Factory.Last.Disposed); await Task.Delay(150);
         Assert.Single(h.Factory.Processes); Assert.Equal(AgentState.AuthenticationRequired, h.Supervisor.Snapshot.State);
     }

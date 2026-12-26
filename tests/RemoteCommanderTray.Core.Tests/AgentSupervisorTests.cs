@@ -425,7 +425,7 @@ public class AgentSupervisorTests : IDisposable
     {
         _settings.NotificationsEnabled = false;
         await _supervisor.StartAsync();
-        _factory.Latest.Emit("\U0001F510 Starting device authorization flow...");
+        _factory.Latest.Emit("Please complete authentication:");
 
         Assert.Empty(_notifications);
     }

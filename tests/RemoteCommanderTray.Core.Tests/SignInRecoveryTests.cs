@@ -5,7 +5,7 @@ using Xunit;
 
 namespace RemoteCommanderTray.Core.Tests;
 
-/// <summary>Sign-in paths with the exact lines that CLI 0.3.9 prints, clock prefix included.</summary>
+/// <summary>Sign-in paths with CLI 0.3.9 and older agent output.</summary>
 public sealed class SignInRecoveryTests : IAsyncLifetime
 {
     private const string SignInUrl = "https://mcp.desktopcommander.app/device?code=ABCD-EFGH";
@@ -60,6 +60,20 @@ public sealed class SignInRecoveryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Older_agent_retries_a_failed_device_code_request_without_a_sign_in_notice()
+    {
+        var agent = _factory.Latest;
+        agent.Emit("🔐 Authenticating with Remote MCP server...");
+        agent.Emit("🔐 Starting device authorization flow...");
+        agent.Emit("   - 📡 Requesting device code...");
+        agent.Emit(" - ❌ Device startup failed: Failed to start device authorization", isError: true);
+        agent.Crash(1);
+
+        await Until(() => _factory.CreatedCount == 2);
+        Assert.DoesNotContain(_notices, n => n.Kind == NotificationKind.AuthenticationRequired);
+    }
+
+    [Fact]
     public async Task A_registration_failure_after_sign_in_still_retries()
     {
         var agent = _factory.Latest;
@@ -71,6 +85,50 @@ public sealed class SignInRecoveryTests : IAsyncLifetime
         FailStartup(agent, "fetch failed");
 
         await Until(() => _factory.CreatedCount == 2);
+    }
+
+    [Fact]
+    public async Task Reauthenticate_restarts_after_session_rejection_even_if_logout_fails_before_the_prompt()
+    {
+        var agent = _factory.Latest;
+        agent.Emit("[10:11:12]    - ⚠️ Persisted session invalid: Invalid Refresh Token");
+        agent.Emit("[10:11:12] 🔐 Authenticating with Remote MCP server...");
+        Assert.Equal(AgentState.Connecting, _supervisor.Snapshot.State);
+        Assert.Empty(_notices);
+        _factory.LogoutResult = new(1, "[10:11:13] ❌ Logout did not complete: "
+            + "Backend did not confirm device and MQTT certificate revocation (HTTP 503); credentials were kept.");
+
+        await _supervisor.ReauthenticateAsync();
+
+        Assert.Single(_factory.OneShotCommands);
+        Assert.Equal(2, _factory.CreatedCount);
+        Assert.True(_supervisor.IsRunning);
+        Assert.Empty(_notices);
+
+        // The replacement has not reported a rejected session.
+        await _supervisor.ReauthenticateAsync();
+        Assert.Equal(2, _factory.CreatedCount);
+        Assert.False(_supervisor.IsRunning);
+    }
+
+    [Theory]
+    [InlineData("Device verified")]
+    [InlineData("Session restored")]
+    [InlineData("Remote session restored after a transient sign-out")]
+    [InlineData("Device ready:")]
+    public async Task A_recovered_session_blocks_restart_if_logout_fails(string recovery)
+    {
+        var agent = _factory.Latest;
+        agent.Emit("Persisted session invalid: Invalid Refresh Token");
+        agent.Emit("Authenticating with Remote MCP server...");
+        agent.Emit(recovery);
+        _factory.LogoutResult = new(1, "Logout did not complete: fetch failed");
+
+        await _supervisor.ReauthenticateAsync();
+
+        Assert.Single(_factory.OneShotCommands);
+        Assert.Equal(1, _factory.CreatedCount);
+        Assert.False(_supervisor.IsRunning);
     }
 
     [Theory]
