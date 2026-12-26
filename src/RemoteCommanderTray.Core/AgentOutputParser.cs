@@ -137,8 +137,13 @@ public sealed partial class AgentOutputParser
 
         // Authentication.
         if (line.StartsWith("Authenticating with Remote MCP", StringComparison.OrdinalIgnoreCase)
-            || line.StartsWith("Starting device authorization flow", StringComparison.OrdinalIgnoreCase)
-            || line.StartsWith("Please complete authentication", StringComparison.OrdinalIgnoreCase))
+            || line.StartsWith("Starting device authorization flow", StringComparison.OrdinalIgnoreCase))
+        {
+            _awaitingVerificationUri = _awaitingUserCode = false;
+            return new AgentSignal(AgentSignalKind.ConnectingToRemote);
+        }
+
+        if (line.StartsWith("Please complete authentication", StringComparison.OrdinalIgnoreCase))
         {
             _awaitingVerificationUri = _awaitingUserCode = false;
             return new AgentSignal(AgentSignalKind.AuthenticationStarted);

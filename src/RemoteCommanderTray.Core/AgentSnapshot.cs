@@ -45,6 +45,9 @@ public sealed record AgentSnapshot
     /// <summary>Authorization was lost or incomplete and requires an explicit sign-in retry.</summary>
     public bool RequiresReauthentication { get; init; }
 
+    /// <summary>The agent rejected the saved session but can still request a new sign-in.</summary>
+    internal bool SessionRejected { get; init; }
+
     /// <summary>Last error line worth surfacing.</summary>
     public string? LastError { get; init; }
 

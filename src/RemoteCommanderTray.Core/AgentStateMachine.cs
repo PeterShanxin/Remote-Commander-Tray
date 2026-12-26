@@ -94,6 +94,7 @@ public sealed class AgentStateMachine
                 StateSinceUtc = _clock(),
                 ProcessRunning = true,
                 RequiresReauthentication = false,
+                SessionRejected = false,
                 AgentWanted = true,
                 VerificationUri = null,
                 UserCode = null,
@@ -223,8 +224,11 @@ public sealed class AgentStateMachine
 
             case AgentSignalKind.SessionRestored:
                 return Transition(
-                    s with { VerificationUri = null, UserCode = null },
+                    s with { SessionRejected = false, VerificationUri = null, UserCode = null },
                     AgentState.Connecting);
+
+            case AgentSignalKind.SessionRenewed:
+                return s with { SessionRejected = false };
 
             case AgentSignalKind.AuthenticationStarted:
                 return Transition(s, AgentState.AuthenticationRequired);
@@ -241,12 +245,12 @@ public sealed class AgentStateMachine
 
             case AgentSignalKind.AuthorizationSucceeded:
                 return Transition(
-                    s with { VerificationUri = null, UserCode = null, LastError = null },
+                    s with { SessionRejected = false, VerificationUri = null, UserCode = null, LastError = null },
                     AgentState.Connecting);
 
             case AgentSignalKind.SessionInvalid:
                 // Printed just before the CLI falls back to a fresh authorization flow.
-                var invalid = s with { LastError = NullIfBlank(signal.Value) };
+                var invalid = s with { SessionRejected = true, LastError = NullIfBlank(signal.Value) };
                 return s.State == AgentState.Unconfirmed ? Transition(invalid, AgentState.Connecting) : invalid;
 
             case AgentSignalKind.SessionExpired:
@@ -311,6 +315,7 @@ public sealed class AgentStateMachine
             s with
             {
                 LastConnectedUtc = now,
+                SessionRejected = false,
                 OnlineSinceUtc = s.State is AgentState.Online or AgentState.Unconfirmed ? s.OnlineSinceUtc : now,
                 VerificationUri = null,
                 UserCode = null,
