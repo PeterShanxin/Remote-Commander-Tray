@@ -187,6 +187,39 @@ public sealed class TrayTests
     }
 
     [Fact]
+    public async Task Changing_language_preserves_settings_edited_while_running()
+    {
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            var root = Path.Combine(Path.GetTempPath(), "rct-tray-lang-" + Guid.NewGuid());
+            try
+            {
+                var paths = new AppPaths(root);
+                paths.EnsureCreated();
+                var settings = new TraySettings { Language = "en", StartAgentOnLaunch = false };
+                using var log = new RollingFileLog(paths.AgentLogFile, 65536, 1);
+                using var tray = new TrayApplicationContext(paths, settings, log, "test", startedByWindows: true);
+                File.WriteAllText(paths.SettingsFile,
+                    """{"startAgentOnLaunch":false,"notificationsEnabled":false,"language":"en"}""");
+
+                var menu = Field<ToolStripMenuItem>(tray, "_languageItem");
+                menu.DropDownItems.OfType<ToolStripMenuItem>().Single(x => (string?)x.Tag == "zh-CN").PerformClick();
+
+                var saved = new SettingsStore(paths.SettingsFile).Load();
+                Assert.False(saved.NotificationsEnabled);
+                Assert.Equal("zh-CN", saved.Language);
+                done.TrySetResult();
+            }
+            catch (Exception ex) { done.TrySetException(ex); }
+            finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+        }) { IsBackground = true };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        await done.Task.WaitAsync(TimeSpan.FromSeconds(20));
+    }
+
+    [Fact]
     public async Task Switching_to_simplified_chinese_updates_menu_and_saves_setting()
     {
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
