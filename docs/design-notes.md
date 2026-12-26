@@ -72,6 +72,10 @@ restarting the agent or notifying the user. The healthy-run backoff reset still
 uses the original online interval. A reported disconnect starts the normal
 reconnect interval and can raise the existing stalled-connection notice.
 
+While the CLI contacts the sign-in service, the tray shows **Connecting** or
+**Reconnecting**. If that request fails before the CLI asks the user to sign in,
+the tray retries without a sign-in notice.
+
 Terminal session loss or an expired authorization prompt pauses for explicit user
 re-authentication with one actionable notice, rather than looping browser launches.
 A denied or expired sign-in code also prints “Device startup failed”; it stays a sign-in
