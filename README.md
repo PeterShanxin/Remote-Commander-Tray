@@ -276,7 +276,7 @@ script. Tray status icons are drawn at runtime instead, so they follow the curre
 
 ## Windows interface language
 
-The Windows tray supports English and Simplified Chinese. Right-click the tray icon and select **Language / 语言** to follow Windows, use English, or use **简体中文**. The choice is saved in settings.json under language (`auto`, `en`, or zh-CN). The language changes immediately without restarting the agent.
+The Windows tray supports English and Simplified Chinese. Right-click the tray icon and select **Language / 语言** to follow Windows, use English, or use **简体中文**. The tray updates only `language` (`auto`, `en`, or `zh-CN`) in `settings.json` and keeps your other edits. Once saved, the language changes immediately without restarting the agent.
 
 ## Contributing
 
