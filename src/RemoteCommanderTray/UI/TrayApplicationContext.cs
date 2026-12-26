@@ -297,18 +297,16 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private void ChangeLanguage(string language)
     {
         var settings = _settings();
-        var previous = settings.Language;
-        settings.Language = language;
-        if (!new SettingsStore(_paths.SettingsFile).TrySave(settings, out var error))
+        if (!new SettingsStore(_paths.SettingsFile).TrySaveLanguage(language, settings))
         {
-            settings.Language = previous;
-            MessageBox.Show(string.IsNullOrWhiteSpace(error) ? _strings.Get(TextId.SaveLanguageFailed) : error,
+            MessageBox.Show(_strings.Get(TextId.SaveLanguageFailed),
                 _strings.Get(TextId.ApplicationName),
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
-        _strings.Configure(settings.Language);
+        settings.Language = language;
+        _strings.Configure(language);
         foreach (var item in _menu.Items.OfType<ToolStripMenuItem>())
         {
             if (item.Tag is TextId label)

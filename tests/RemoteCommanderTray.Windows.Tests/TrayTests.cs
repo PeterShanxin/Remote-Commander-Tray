@@ -240,6 +240,7 @@ public sealed class TrayTests
                 Assert.Equal("启动 Agent", toggle.Text);
                 var saved = new SettingsStore(paths.SettingsFile).Load();
                 Assert.Equal("zh-CN", saved.Language);
+                Assert.False(saved.StartAgentOnLaunch);
                 Assert.True(chinese.Checked);
                 using (var about = new AboutForm("test", SystemIcons.Application, paths.Root, new UiStrings(saved.Language)))
                 {

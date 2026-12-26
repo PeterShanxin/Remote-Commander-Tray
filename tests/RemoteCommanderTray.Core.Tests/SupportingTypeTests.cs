@@ -1,3 +1,4 @@
+using System.Text.Json;
 using RemoteCommanderTray.Core;
 using Xunit;
 
@@ -125,6 +126,62 @@ public class SettingsStoreTests : IDisposable
         var loaded = store.Load();
         Assert.False(loaded.StartAgentOnLaunch);
         Assert.Equal(9, loaded.StalledConnectionMinutes);
+    }
+
+    [Fact]
+    public void Saving_language_preserves_hand_edits_and_unknown_settings()
+    {
+        File.WriteAllText(SettingsPath,
+            """{"startAgentOnLaunch":false,"wakeGraceSeconds":30,"future":{"enabled":true}}""");
+        var store = new SettingsStore(SettingsPath);
+
+        Assert.True(store.TrySaveLanguage("zh-CN", new TraySettings()));
+
+        var saved = JsonSerializer.Deserialize<JsonElement>(File.ReadAllText(SettingsPath));
+        Assert.Equal("zh-CN", saved.GetProperty("language").GetString());
+        Assert.False(saved.GetProperty("startAgentOnLaunch").GetBoolean());
+        Assert.Equal(30, saved.GetProperty("wakeGraceSeconds").GetInt32());
+        Assert.True(saved.GetProperty("future").GetProperty("enabled").GetBoolean());
+        Assert.Equal(4, saved.EnumerateObject().Count());
+    }
+
+    [Theory]
+    [InlineData("{broken")]
+    [InlineData("null")]
+    [InlineData("""{"startAgentOnLaunch":"no"}""")]
+    [InlineData("""{"language":"auto","language":"en"}""")]
+    public void Saving_language_leaves_invalid_settings_in_place(string original)
+    {
+        File.WriteAllText(SettingsPath, original);
+        var store = new SettingsStore(SettingsPath);
+
+        Assert.False(store.TrySaveLanguage("zh-CN", new TraySettings()));
+        Assert.Equal(original, File.ReadAllText(SettingsPath));
+        Assert.False(File.Exists(SettingsPath + ".invalid"));
+    }
+
+    [Fact]
+    public void Saving_language_does_not_replace_invalid_utf8()
+    {
+        byte[] original = [.. "{\"future\":\""u8, 0xff, .. "\"}"u8];
+        File.WriteAllBytes(SettingsPath, original);
+
+        Assert.False(new SettingsStore(SettingsPath).TrySaveLanguage("zh-CN", new TraySettings()));
+        Assert.Equal(original, File.ReadAllBytes(SettingsPath));
+    }
+
+    [Fact]
+    public void Saving_language_leaves_an_unreadable_file_alone()
+    {
+        const string original = """{"language":"en"}""";
+        File.WriteAllText(SettingsPath, original);
+        var store = new SettingsStore(SettingsPath);
+
+        using (File.Open(SettingsPath, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Assert.False(store.TrySaveLanguage("zh-CN", new TraySettings()));
+        }
+        Assert.Equal(original, File.ReadAllText(SettingsPath));
     }
 
     [Fact]

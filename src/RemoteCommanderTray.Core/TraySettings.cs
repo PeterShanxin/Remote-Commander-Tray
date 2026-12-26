@@ -1,4 +1,6 @@
+using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace RemoteCommanderTray.Core;
@@ -141,6 +143,33 @@ public sealed class SettingsStore
 
     /// <summary>Writes settings. Failures are reported to the caller rather than thrown at the UI thread.</summary>
     public bool TrySave(TraySettings settings, out string? error)
+        => TryWrite(() => JsonSerializer.Serialize(settings.Normalized(), SerializerOptions), out error);
+
+    /// <summary>Use the startup settings only when creating a missing file.</summary>
+    public bool TrySaveLanguage(string language, TraySettings startupSettings)
+    {
+        return TryWrite(() =>
+        {
+            JsonObject document;
+            try
+            {
+                // Load() falls back to defaults. Validate known fields but edit the original JSON.
+                var json = File.ReadAllText(_path, new UTF8Encoding(true, throwOnInvalidBytes: true));
+                document = JsonNode.Parse(json, documentOptions: new() { AllowDuplicateProperties = false })
+                    as JsonObject ?? throw new JsonException();
+                _ = document.Deserialize<TraySettings>(SerializerOptions);
+            }
+            catch (FileNotFoundException)
+            {
+                document = JsonSerializer.SerializeToNode(startupSettings, SerializerOptions)!.AsObject();
+            }
+
+            document["language"] = language;
+            return document.ToJsonString(SerializerOptions);
+        }, out _);
+    }
+
+    private bool TryWrite(Func<string> serialize, out string? error)
     {
         lock (_gate)
         {
@@ -153,12 +182,12 @@ public sealed class SettingsStore
                 }
 
                 var temp = _path + ".tmp";
-                File.WriteAllText(temp, JsonSerializer.Serialize(settings.Normalized(), SerializerOptions));
+                File.WriteAllText(temp, serialize());
                 File.Move(temp, _path, overwrite: true);
                 error = null;
                 return true;
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or DecoderFallbackException)
             {
                 error = ex.Message;
                 return false;

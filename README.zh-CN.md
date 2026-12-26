@@ -205,7 +205,7 @@ dotnet test tests/RemoteCommanderTray.Core.Tests/RemoteCommanderTray.Core.Tests.
 
 ## Windows 界面语言
 
-Windows 托盘支持英文与简体中文。右键托盘图标，选择 **语言 / Language**，即可选用**跟随系统**、**English** 或 **简体中文**。配置会保存到 settings.json 的 language 字段（`auto`、`en`、zh-CN）；切换语言即时生效，无须重启远程 Agent。
+Windows 托盘支持英文与简体中文。右键托盘图标，选择 **语言 / Language**，即可选用**跟随系统**、**English** 或 **简体中文**。托盘只更新 `settings.json` 中的 `language` 字段（`auto`、`en` 或 `zh-CN`），保留你对其他设置的修改。保存后语言立即生效，无须重启远程 Agent。
 
 ## 参与贡献
 
