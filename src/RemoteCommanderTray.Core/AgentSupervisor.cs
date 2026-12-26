@@ -135,7 +135,9 @@ public sealed class AgentSupervisor : IAsyncDisposable
             // The CLI already waits for a sign-in or has lost its session. Its logout can then
             // fail for good, so that must not block the new sign-in. After a failed sign-out
             // the account may still be signed in: that one is retried.
-            var signInLost = Snapshot.State == AgentState.AuthenticationRequired && !_signOutFailed;
+            var snapshot = Snapshot;
+            var signInLost = !_signOutFailed &&
+                (snapshot.SessionRejected || snapshot.State == AgentState.AuthenticationRequired);
             await StopCoreAsync().ConfigureAwait(false);
             if (_disposed) return;
 

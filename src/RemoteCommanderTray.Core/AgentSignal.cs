@@ -12,7 +12,7 @@ public enum AgentSignalKind
     /// <summary>"Starting MCP Device".</summary>
     DeviceStarting,
 
-    /// <summary>"Connecting to Remote MCP" / "Authenticating with Remote MCP server".</summary>
+    /// <summary>Connecting to Remote MCP or requesting a device code before a sign-in prompt.</summary>
     ConnectingToRemote,
 
     /// <summary>"Connected to Remote MCP".</summary>
@@ -24,7 +24,7 @@ public enum AgentSignalKind
     /// <summary>"Remote session restored after a transient sign-out". The channel was never dropped.</summary>
     SessionRenewed,
 
-    /// <summary>"Starting device authorization flow" / "Please complete authentication".</summary>
+    /// <summary>"Please complete authentication".</summary>
     AuthenticationStarted,
 
     /// <summary>The sign-in URL printed by the device authorization flow.</summary>
